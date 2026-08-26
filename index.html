@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — Owner Dashboard</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-mark">ADM</div>
+      <span>Owner Admin</span>
+    </div>
+    <nav class="nav-links">
+      <a href="../pos/index.html">← POS</a>
+    </nav>
+  </header>
+
+  <div class="admin-layout">
+    <aside class="admin-sidebar">
+      <button type="button" class="nav-item active" data-view="dashboard">Dashboard</button>
+      <button type="button" class="nav-item" data-view="products">Products</button>
+      <button type="button" class="nav-item" data-view="inventory">Inventory</button>
+      <button type="button" class="nav-item" data-view="sales">Sales History</button>
+      <button type="button" class="nav-item" id="btn-reset-data" style="margin-top:1.5rem;color:var(--danger)">Reset Demo Data</button>
+    </aside>
+
+    <main class="admin-content">
+      <!-- Dashboard -->
+      <section class="view active" id="view-dashboard">
+        <div class="view-header">
+          <h1>Dashboard</h1>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat-card">
+            <div class="label">Today’s Sales</div>
+            <div class="value" id="dash-today-sales">$0.00</div>
+            <div class="sub" id="dash-today-count">0 transactions</div>
+          </div>
+          <div class="stat-card">
+            <div class="label">All-Time Sales</div>
+            <div class="value" id="dash-all-time">$0.00</div>
+            <div class="sub" id="dash-all-count">0 total sales</div>
+          </div>
+          <div class="stat-card warn-card">
+            <div class="label">Low Stock</div>
+            <div class="value" id="dash-low-stock">0</div>
+            <div class="sub">≤ threshold</div>
+          </div>
+          <div class="stat-card danger-card">
+            <div class="label">Out of Stock</div>
+            <div class="value" id="dash-out-stock">0</div>
+            <div class="sub">Need restock</div>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Best-Selling Products</h2>
+            </div>
+            <div class="panel-body">
+              <ul class="best-sellers" id="best-sellers"></ul>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-header">
+              <h2>Quick Tips</h2>
+            </div>
+            <div class="panel-body" style="font-size:0.9rem;color:var(--text-muted);line-height:1.7">
+              <p>• Use <strong>Products</strong> to add items, set prices, and activate/deactivate.</p>
+              <p>• Use <strong>Inventory</strong> to adjust or set stock levels.</p>
+              <p>• POS and Admin share the same LocalStorage data — changes appear immediately on the other side after refresh.</p>
+              <p>• Sample data is loaded automatically the first time you open either site.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Products -->
+      <section class="view" id="view-products">
+        <div class="view-header">
+          <h1>Products</h1>
+          <div class="toolbar">
+            <input type="search" id="product-search" placeholder="Search products…">
+            <button type="button" class="btn btn-primary" id="btn-add-product">+ Add Product</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>SKU</th>
+                  <th>Barcode</th>
+                  <th>Price</th>
+                  <th>Stock</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="product-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Inventory -->
+      <section class="view" id="view-inventory">
+        <div class="view-header">
+          <h1>Inventory</h1>
+          <div class="toolbar">
+            <select id="inv-filter">
+              <option value="all">All active</option>
+              <option value="low">Low stock</option>
+              <option value="out">Out of stock</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>Current stock</th>
+                  <th>Adjust (±)</th>
+                  <th>Set quantity</th>
+                  <th>Price</th>
+                </tr>
+              </thead>
+              <tbody id="inventory-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sales -->
+      <section class="view" id="view-sales">
+        <div class="view-header">
+          <h1>Sales History</h1>
+        </div>
+
+        <div class="panel">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Transaction</th>
+                  <th>Date</th>
+                  <th>Items</th>
+                  <th>Total</th>
+                  <th>Payment</th>
+                </tr>
+              </thead>
+              <tbody id="sales-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Product form modal -->
+  <div class="modal-overlay" id="product-modal">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h2 id="product-modal-title">Add Product</h2>
+        <button type="button" class="modal-close" id="btn-close-product" aria-label="Close">×</button>
+      </div>
+      <form id="product-form">
+        <div class="modal-body">
+          <input type="hidden" id="product-id">
+          <div class="form-group">
+            <label for="pf-name">Name *</label>
+            <input type="text" id="pf-name" required placeholder="Product name">
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="pf-sku">SKU</label>
+              <input type="text" id="pf-sku" placeholder="e.g. TSH-WHT-001">
+            </div>
+            <div class="form-group">
+              <label for="pf-barcode">Barcode</label>
+              <input type="text" id="pf-barcode" placeholder="Optional">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="pf-price">Price *</label>
+              <input type="number" id="pf-price" min="0" step="0.01" required placeholder="0.00">
+            </div>
+            <div class="form-group">
+              <label for="pf-cost">Cost</label>
+              <input type="number" id="pf-cost" min="0" step="0.01" placeholder="0.00">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="pf-stock">Stock</label>
+              <input type="number" id="pf-stock" min="0" step="1" value="0">
+            </div>
+            <div class="form-group">
+              <label for="pf-category">Category</label>
+              <input type="text" id="pf-category" placeholder="e.g. Apparel">
+            </div>
+          </div>
+          <div class="checkbox-row">
+            <input type="checkbox" id="pf-active" checked>
+            <label for="pf-active">Active (visible in POS)</label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="btn-cancel-product">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Product</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Sale detail modal -->
+  <div class="modal-overlay" id="sale-detail-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Sale Detail</h2>
+        <button type="button" class="modal-close" id="btn-close-sale-detail" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body" id="sale-detail-body"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" onclick="document.getElementById('sale-detail-modal').classList.remove('open')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="../js/storage.js"></script>
+  <script src="../js/products.js"></script>
+  <script src="../js/sales.js"></script>
+  <script src="../js/admin.js"></script>
+</body>
+</html>
